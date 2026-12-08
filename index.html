@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="3">
+<html data-version="4">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -42,7 +42,7 @@
 
     /* Our own start screen: gradient + logo, shown until a video starts playing. */
     #brand { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center;
-             background: linear-gradient(135deg, #0B1440 0%, #6A16C9 100%); transition: opacity .6s ease; }
+             background: linear-gradient(135deg, #050A22 0%, #3A0C78 100%); transition: opacity .6s ease; }
     #brand img { width: 28vw; max-width: 560px; filter: drop-shadow(0 1.2vh 3vh rgba(0,0,0,.35)); animation: fc-in .9s ease-out both; }
     #brand .status { position: absolute; bottom: 12vh; left: 0; right: 0; text-align: center; font: 500 2.4vh "Inter", "Roboto", sans-serif;
                      color: rgba(255,214,150,.85); letter-spacing: .04em; }
@@ -69,7 +69,7 @@
     <div class="bar"><div class="buf" id="osdBuf"></div><div class="fill" id="osdFill"></div><div class="thumb" id="osdThumb"></div></div>
     <div class="times"><span id="osdCur">0:00</span><span id="osdDur">0:00</span></div>
   </div>
-  <div id="brand"><img src="logo.svg" alt="Firecast"><div class="status">Ready to cast</div></div>
+  <div id="brand"><img src="logo.svg" alt="Firecast"><div class="status"></div></div>
   <div id="subs"></div>
   <script src="subs.js"></script>
   <script src="receiver.js"></script>
