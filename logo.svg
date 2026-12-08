@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="104 146 316 232" width="632" height="464"><defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1440"/>
+      <stop offset="1" stop-color="#6A16C9"/>
+    </linearGradient>
+    <linearGradient id="fire" gradientUnits="userSpaceOnUse" x1="80" y1="100" x2="500" y2="420">
+      <stop offset="0" stop-color="#FFC233"/>
+      <stop offset="1" stop-color="#FF6A00"/>
+    </linearGradient>
+    <linearGradient id="fireFox" gradientUnits="userSpaceOnUse" x1="-137.5" y1="-100" x2="237.5" y2="185.7">
+      <stop offset="0" stop-color="#FFC233"/>
+      <stop offset="1" stop-color="#FF6A00"/>
+    </linearGradient>
+    <!-- fox profile silhouette (faces left): short snout, two ears, fluffy nape, cheek and big chest ruff -->
+    <path id="fox" d="M0,100 L34,86 Q48,76 58,68 L64,60 L84,0 L100,46 L106,44 L126,6 L134,56 C146,60 156,66 160,74 C166,80 174,82 182,82 C172,88 166,94 164,100 C172,110 180,118 190,122 C178,126 170,130 168,136 C176,150 182,162 192,168 C180,170 172,174 170,180 C172,192 174,204 176,214 L96,214 C86,212 76,208 62,200 C72,198 78,194 80,188 C70,182 60,174 46,164 C56,162 62,158 64,152 C58,144 52,136 48,128 C44,124 40,122 34,118 C42,116 50,114 54,112 Q36,112 24,110 L6,106 Z"/>
+    <clipPath id="foxClip"><rect x="-60" y="-60" width="400" height="180"/><ellipse cx="115" cy="120" rx="92" ry="50"/></clipPath>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <use xlink:href="#fox" clip-path="url(#foxClip)" transform="translate(234 212) scale(1.12)" fill="#000" stroke="#000" stroke-width="30" stroke-linejoin="round"/>
+    </mask>
+  </defs><g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+    <!-- screen, centred on the icon -->
+    <rect x="96" y="148" width="320" height="216" rx="34" fill="none" stroke="url(#fire)" stroke-width="24" mask="url(#cut)"/>
+    <use xlink:href="#fox" clip-path="url(#foxClip)" transform="translate(234 212) scale(1.12)" fill="url(#fireFox)"/>
+  </g>
+</svg>

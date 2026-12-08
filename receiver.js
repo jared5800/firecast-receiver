@@ -129,6 +129,22 @@
   });
 
   pm.addEventListener(cast.framework.events.EventType.PLAYER_LOAD_COMPLETE, () => { applyNativeStyle(); render(true); });
+
+  // Start screen: shown when nothing is playing, fades out once the video actually plays.
+  const brand = document.getElementById("brand");
+  const brandStatus = brand && brand.querySelector(".status");
+  function setBrand(show, text, loading) {
+    if (!brand) return;
+    brand.classList.toggle("hidden", !show);
+    if (text && brandStatus) { brandStatus.textContent = text; brandStatus.classList.toggle("dots", !!loading); }
+  }
+  pm.addEventListener(cast.framework.events.EventType.REQUEST_LOAD, () => setBrand(true, "Loading", true));
+  pm.addEventListener(cast.framework.events.EventType.PLAYING, () => setBrand(false));
+  pm.addEventListener(cast.framework.events.EventType.MEDIA_FINISHED, () => setBrand(true, "Ready to cast"));
+  pm.addEventListener(cast.framework.events.EventType.MEDIA_STATUS, e => {
+    const st = e.mediaStatus && e.mediaStatus.playerState;
+    if (st === "IDLE" && !(pm.getMediaInformation && pm.getMediaInformation())) setBrand(true, "Ready to cast");
+  });
   pm.addEventListener(cast.framework.events.EventType.ERROR, e => {
     log("E", "player error " + (e.detailedErrorCode || "") + " " + (e.reason || "") + " " + (e.error ? JSON.stringify(e.error).slice(0, 300) : ""));
   });

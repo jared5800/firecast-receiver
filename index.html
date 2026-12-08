@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="1">
+<html data-version="2">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -9,7 +9,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,500;0,700;1,500;1,700&family=Open+Sans:ital,wght@0,500;0,700;1,500&family=Inter:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:wght@500;700&family=Courier+Prime:wght@400;700&family=Comic+Neue:wght@400;700&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
-    cast-media-player { --splash-image: none; --logo-image: none; }
+    /* Firecast branding for Google's built-in player UI (progress bar, pause/seek overlay, splash). */
+    cast-media-player {
+      --splash-image: url("logo.svg");
+      --splash-background: linear-gradient(135deg, #0B1440, #6A16C9);
+      --logo-image: url("logo.svg");
+      --logo-background: linear-gradient(135deg, #0B1440, #6A16C9);
+      --progress-color: #FF8A1C;
+      --break-color: #FFC233;
+      --font-family: "Inter", "Roboto", sans-serif;
+    }
+    /* Our own start screen: gradient + logo, shown until a video starts playing. */
+    #brand { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center;
+             background: linear-gradient(135deg, #0B1440 0%, #6A16C9 100%); transition: opacity .6s ease; }
+    #brand img { width: 28vw; max-width: 560px; filter: drop-shadow(0 1.2vh 3vh rgba(0,0,0,.35)); animation: fc-in .9s ease-out both; }
+    #brand .status { position: absolute; bottom: 12vh; left: 0; right: 0; text-align: center; font: 500 2.4vh "Inter", "Roboto", sans-serif;
+                     color: rgba(255,214,150,.85); letter-spacing: .04em; }
+    #brand .dots::after { content: ""; animation: fc-dots 1.4s steps(4, end) infinite; }
+    #brand.hidden { opacity: 0; pointer-events: none; }
+    @keyframes fc-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+    @keyframes fc-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+    /* Orange seek bar thumb/highlights where the player exposes them. */
+    ::selection { background: #FF8A1C; }
     /* Subtitles sit above the player and its controls. */
     #subs { position: fixed; left: 5%; right: 5%; bottom: 6%; z-index: 1000; display: flex; justify-content: center; pointer-events: none; text-align: center; }
     #subs .box { display: inline-block; max-width: 100%; }
@@ -18,6 +39,7 @@
 </head>
 <body>
   <cast-media-player></cast-media-player>
+  <div id="brand"><img src="logo.svg" alt="Firecast"><div class="status">Ready to cast</div></div>
   <div id="subs"></div>
   <script src="subs.js"></script>
   <script src="receiver.js"></script>
