@@ -6,6 +6,9 @@
   const NS = "urn:x-cast:com.jared.firecast";
   const context = cast.framework.CastReceiverContext.getInstance();
   const pm = context.getPlayerManager();
+  // Use our own <video> so none of Google's player UI is drawn; Firecast draws the overlay itself.
+  const videoEl = document.getElementById("video");
+  if (videoEl) pm.setMediaElement(videoEl);
   const MT = cast.framework.messages.MessageType;
 
   const state = {
@@ -129,6 +132,43 @@
   });
 
   pm.addEventListener(cast.framework.events.EventType.PLAYER_LOAD_COMPLETE, () => { applyNativeStyle(); render(true); });
+
+  // ---- Playback overlay (seek bar etc.) ----
+  const $ = id => document.getElementById(id);
+  const PLAY = "M8 5v14l11-7z", PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
+  let osdTimer = null, paused = false, seeking = false, buffering = false;
+  const fmt = t => {
+    if (!isFinite(t) || t < 0) t = 0;
+    const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = Math.floor(t % 60);
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+  };
+  function updateOsd() {
+    const v = videoEl, dur = (pm.getDurationSec && pm.getDurationSec()) || (v && v.duration) || 0;
+    const cur = (pm.getCurrentTimeSec && pm.getCurrentTimeSec()) || (v && v.currentTime) || 0;
+    const pct = dur > 0 ? Math.min(100, cur / dur * 100) : 0;
+    $("osdFill").style.width = pct + "%"; $("osdThumb").style.left = pct + "%";
+    let bufEnd = 0;
+    if (v && v.buffered) for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= cur + 1) bufEnd = Math.max(bufEnd, v.buffered.end(i));
+    $("osdBuf").style.width = (dur > 0 ? Math.min(100, bufEnd / dur * 100) : 0) + "%";
+    $("osdCur").textContent = fmt(cur); $("osdDur").textContent = fmt(dur);
+    const mi = pm.getMediaInformation && pm.getMediaInformation();
+    $("osdTitle").textContent = (mi && mi.metadata && mi.metadata.title) || "";
+    $("stateIcon").setAttribute("d", paused ? PAUSE : PLAY);
+  }
+  function showOsd(ms) {
+    updateOsd();
+    document.body.classList.add("osd");
+    clearTimeout(osdTimer);
+    if (!paused && !seeking && !buffering) osdTimer = setTimeout(() => document.body.classList.remove("osd"), ms || 4000);
+  }
+  setInterval(() => { if (document.body.classList.contains("osd")) updateOsd(); }, 250);
+  const E = cast.framework.events.EventType;
+  pm.addEventListener(E.PAUSE, () => { paused = true; showOsd(); });
+  pm.addEventListener(E.PLAYING, () => { paused = false; seeking = false; showOsd(3000); });
+  pm.addEventListener(E.SEEKING, () => { seeking = true; showOsd(); });
+  pm.addEventListener(E.SEEKED, () => { seeking = false; showOsd(3000); });
+  pm.addEventListener(E.BUFFERING, e => { buffering = !!e.isBuffering; document.body.classList.toggle("buffering", buffering); if (buffering) showOsd(); else showOsd(2500); });
+  pm.addEventListener(E.MEDIA_FINISHED, () => { document.body.classList.remove("osd", "buffering"); });
 
   // Start screen: shown when nothing is playing, fades out once the video actually plays.
   const brand = document.getElementById("brand");

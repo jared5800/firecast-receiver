@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="2">
+<html data-version="3">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -9,16 +9,37 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,500;0,700;1,500;1,700&family=Open+Sans:ital,wght@0,500;0,700;1,500&family=Inter:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;700&family=Noto+Serif:ital,wght@0,500;0,700;1,500&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:wght@500;700&family=Courier+Prime:wght@400;700&family=Comic+Neue:wght@400;700&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
-    /* Firecast branding for Google's built-in player UI (progress bar, pause/seek overlay, splash). */
-    cast-media-player {
-      --splash-image: url("logo.svg");
-      --splash-background: linear-gradient(135deg, #0B1440, #6A16C9);
-      --logo-image: url("logo.svg");
-      --logo-background: linear-gradient(135deg, #0B1440, #6A16C9);
-      --progress-color: #FF8A1C;
-      --break-color: #FFC233;
-      --font-family: "Inter", "Roboto", sans-serif;
-    }
+    /* Plain video element: Firecast draws all of the on-screen UI itself. */
+    #video { position: fixed; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+
+    /* Playback overlay: shown when paused, seeking or buffering, and briefly after any change. */
+    #osd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; padding: 0 6vw 6vh; pointer-events: none;
+           background: linear-gradient(to top, rgba(11,20,64,.92) 0%, rgba(40,18,90,.55) 55%, rgba(0,0,0,0) 100%);
+           opacity: 0; transform: translateY(2vh); transition: opacity .35s ease, transform .35s ease;
+           font-family: "Inter", "Roboto", sans-serif; color: #fff; }
+    body.osd #osd { opacity: 1; transform: none; }
+    #osd .top { display: flex; align-items: center; gap: 1.6vw; padding-top: 14vh; margin-bottom: 2.2vh; }
+    #osd .state { width: 4.6vh; height: 4.6vh; flex: none; }
+    #osd .title { font-size: 3.2vh; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 .3vh 1vh rgba(0,0,0,.5); }
+    #osd .bar { position: relative; height: .9vh; border-radius: 1vh; background: rgba(255,255,255,.18); }
+    #osd .buf { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 1vh; background: rgba(255,255,255,.22); width: 0; }
+    #osd .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 1vh; width: 0;
+                 background: linear-gradient(90deg, #FFC233, #FF6A00); box-shadow: 0 0 1.6vh rgba(255,138,28,.55); }
+    #osd .thumb { position: absolute; top: 50%; width: 2.4vh; height: 2.4vh; margin: -1.2vh 0 0 -1.2vh; border-radius: 50%; left: 0;
+                  background: #FFD27A; box-shadow: 0 0 0 .45vh rgba(255,138,28,.45), 0 .3vh 1vh rgba(0,0,0,.4); }
+    #osd .times { display: flex; justify-content: space-between; margin-top: 1.6vh; font-size: 2.3vh; font-weight: 500;
+                  color: rgba(255,226,180,.92); font-variant-numeric: tabular-nums; }
+    /* Lift subtitles above the overlay while it's showing. */
+    body.osd #subs { bottom: 26vh; }
+    #subs { transition: bottom .35s ease; }
+
+    /* Buffering spinner in Firecast colours. */
+    #spin { position: fixed; left: 50%; top: 50%; width: 9vh; height: 9vh; margin: -4.5vh 0 0 -4.5vh; z-index: 940; border-radius: 50%;
+            border: .9vh solid rgba(255,255,255,.12); border-top-color: #FF8A1C; border-right-color: #FFC233;
+            animation: fc-spin 0.9s linear infinite; opacity: 0; transition: opacity .25s; pointer-events: none; }
+    body.buffering #spin { opacity: 1; }
+    @keyframes fc-spin { to { transform: rotate(360deg); } }
+
     /* Our own start screen: gradient + logo, shown until a video starts playing. */
     #brand { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center;
              background: linear-gradient(135deg, #0B1440 0%, #6A16C9 100%); transition: opacity .6s ease; }
@@ -29,8 +50,7 @@
     #brand.hidden { opacity: 0; pointer-events: none; }
     @keyframes fc-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
     @keyframes fc-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
-    /* Orange seek bar thumb/highlights where the player exposes them. */
-    ::selection { background: #FF8A1C; }
+
     /* Subtitles sit above the player and its controls. */
     #subs { position: fixed; left: 5%; right: 5%; bottom: 6%; z-index: 1000; display: flex; justify-content: center; pointer-events: none; text-align: center; }
     #subs .box { display: inline-block; max-width: 100%; }
@@ -38,7 +58,17 @@
   </style>
 </head>
 <body>
-  <cast-media-player></cast-media-player>
+  <video id="video"></video>
+  <div id="spin"></div>
+  <div id="osd">
+    <div class="top">
+      <svg class="state" viewBox="0 0 24 24"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC233"/><stop offset="1" stop-color="#FF6A00"/></linearGradient></defs>
+        <path id="stateIcon" fill="url(#og)" d="M8 5v14l11-7z"/></svg>
+      <div class="title" id="osdTitle"></div>
+    </div>
+    <div class="bar"><div class="buf" id="osdBuf"></div><div class="fill" id="osdFill"></div><div class="thumb" id="osdThumb"></div></div>
+    <div class="times"><span id="osdCur">0:00</span><span id="osdDur">0:00</span></div>
+  </div>
   <div id="brand"><img src="logo.svg" alt="Firecast"><div class="status">Ready to cast</div></div>
   <div id="subs"></div>
   <script src="subs.js"></script>
