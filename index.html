@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="6">
+<html data-version="7">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -21,8 +21,8 @@
     /* navy → purple across, fading out towards the top (on its own layer so the text isn't faded) */
     #osd::before { content: ""; position: absolute; inset: 0; z-index: -1;
                    background: linear-gradient(90deg, rgba(8,14,52,.95) 0%, rgba(62,16,150,.92) 100%);
-                   -webkit-mask-image: linear-gradient(to top, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%);
-                   mask-image: linear-gradient(to top, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%); }
+                   -webkit-mask-image: linear-gradient(to top, #000 0%, #000 20%, rgba(0,0,0,.55) 42%, transparent 72%);
+                   mask-image: linear-gradient(to top, #000 0%, #000 20%, rgba(0,0,0,.55) 42%, transparent 72%); }
     #osd { isolation: isolate; }
     #osd .top { display: flex; align-items: center; gap: 1.6vw; padding-top: 14vh; margin-bottom: 2.2vh; }
     #osd .state { width: 4.6vh; height: 4.6vh; flex: none; }

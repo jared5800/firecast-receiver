@@ -153,7 +153,7 @@
     $("osdCur").textContent = fmt(cur); $("osdDur").textContent = fmt(dur);
     const mi = pm.getMediaInformation && pm.getMediaInformation();
     $("osdTitle").textContent = (mi && mi.metadata && mi.metadata.title) || "";
-    $("stateIcon").setAttribute("d", paused ? PAUSE : PLAY);
+    $("stateIcon").setAttribute("d", paused ? PLAY : PAUSE);
   }
   function showOsd(ms) {
     updateOsd();
