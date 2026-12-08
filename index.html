@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="8">
+<html data-version="9">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -14,14 +14,15 @@
 
     /* Playback overlay: shown when paused, seeking or buffering, and briefly after any change. */
     #osd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; padding: 0 6vw 6vh; pointer-events: none;
-
+           /* Plain gradients only (the TV's browser handles these). Navy fade from the bottom, with purple
+              blooming in from the bottom-right; the fade's midpoint sits at the seek bar. */
+           background:
+             radial-gradient(ellipse 75% 100% at 100% 100%, rgba(84,22,180,.85) 0%, rgba(84,22,180,.45) 45%, rgba(84,22,180,0) 80%),
+             linear-gradient(to top, rgba(8,14,52,.95) 0%, rgba(8,14,52,.85) 20%, rgba(8,14,52,.45) 42%, rgba(8,14,52,0) 72%);
            opacity: 0; transform: translateY(2vh); transition: opacity .35s ease, transform .35s ease;
            font-family: "Inter", "Roboto", sans-serif; color: #fff; }
     body.osd #osd { opacity: 1; transform: none; }
-    /* navy → purple across, fading out towards the top (on its own layer so the text isn't faded) */
-    #osd::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: -1;
-                   background: url("osdbg.svg") no-repeat 0 0 / 100% 100%; }
-    #osd { isolation: isolate; }
+
     #osd .top { display: flex; align-items: center; gap: 1.6vw; padding-top: 14vh; margin-bottom: 2.2vh; }
     #osd .state { width: 4.6vh; height: 4.6vh; flex: none; }
     #osd .title { font-size: 3.2vh; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 .3vh 1vh rgba(0,0,0,.5); }
