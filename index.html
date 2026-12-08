@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="5">
+<html data-version="6">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -14,13 +14,16 @@
 
     /* Playback overlay: shown when paused, seeking or buffering, and briefly after any change. */
     #osd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; padding: 0 6vw 6vh; pointer-events: none;
-           /* navy → purple across, fading out towards the top */
-           background: linear-gradient(90deg, rgba(8,14,52,.94) 0%, rgba(58,16,140,.9) 100%);
-           -webkit-mask-image: linear-gradient(to top, #000 0%, #000 38%, rgba(0,0,0,.6) 65%, transparent 100%);
-           mask-image: linear-gradient(to top, #000 0%, #000 38%, rgba(0,0,0,.6) 65%, transparent 100%);
+
            opacity: 0; transform: translateY(2vh); transition: opacity .35s ease, transform .35s ease;
            font-family: "Inter", "Roboto", sans-serif; color: #fff; }
     body.osd #osd { opacity: 1; transform: none; }
+    /* navy → purple across, fading out towards the top (on its own layer so the text isn't faded) */
+    #osd::before { content: ""; position: absolute; inset: 0; z-index: -1;
+                   background: linear-gradient(90deg, rgba(8,14,52,.95) 0%, rgba(62,16,150,.92) 100%);
+                   -webkit-mask-image: linear-gradient(to top, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%);
+                   mask-image: linear-gradient(to top, #000 0%, #000 40%, rgba(0,0,0,.55) 68%, transparent 100%); }
+    #osd { isolation: isolate; }
     #osd .top { display: flex; align-items: center; gap: 1.6vw; padding-top: 14vh; margin-bottom: 2.2vh; }
     #osd .state { width: 4.6vh; height: 4.6vh; flex: none; }
     #osd .title { font-size: 3.2vh; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 .3vh 1vh rgba(0,0,0,.5); }
