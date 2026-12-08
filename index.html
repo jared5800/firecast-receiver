@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-version="4">
+<html data-version="5">
 <head>
   <meta charset="utf-8">
   <title>Firecast</title>
@@ -14,7 +14,10 @@
 
     /* Playback overlay: shown when paused, seeking or buffering, and briefly after any change. */
     #osd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; padding: 0 6vw 6vh; pointer-events: none;
-           background: linear-gradient(to top, rgba(11,20,64,.92) 0%, rgba(40,18,90,.55) 55%, rgba(0,0,0,0) 100%);
+           /* navy → purple across, fading out towards the top */
+           background: linear-gradient(90deg, rgba(8,14,52,.94) 0%, rgba(58,16,140,.9) 100%);
+           -webkit-mask-image: linear-gradient(to top, #000 0%, #000 38%, rgba(0,0,0,.6) 65%, transparent 100%);
+           mask-image: linear-gradient(to top, #000 0%, #000 38%, rgba(0,0,0,.6) 65%, transparent 100%);
            opacity: 0; transform: translateY(2vh); transition: opacity .35s ease, transform .35s ease;
            font-family: "Inter", "Roboto", sans-serif; color: #fff; }
     body.osd #osd { opacity: 1; transform: none; }
